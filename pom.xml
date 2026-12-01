@@ -5,7 +5,7 @@
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>4.1.2</version>
+		<version>4.2.0</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>no.nav.forms</groupId>
@@ -32,7 +32,7 @@
 			<dependency>
 				<groupId>com.google.cloud</groupId>
 				<artifactId>libraries-bom</artifactId>
-				<version>26.93.0</version>
+				<version>26.94.0</version>
 				<type>pom</type>
 				<scope>import</scope>
 			</dependency>
@@ -48,8 +48,8 @@
 
 		<!-- OpenAPI -->
 		<openapi-generator-maven-plugin.version>7.27.0</openapi-generator-maven-plugin.version>
-		<springdoc-openapi.version>3.2.0</springdoc-openapi.version>
-		<swagger-annotations.version>2.2.55</swagger-annotations.version>
+		<springdoc-openapi.version>3.2.1</springdoc-openapi.version>
+		<swagger-annotations.version>2.2.56</swagger-annotations.version>
 
 		<!--Token-->
 		<token-validation.version>5.0.30</token-validation.version>
