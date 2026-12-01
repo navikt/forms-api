@@ -3,7 +3,7 @@ run-name: Rebuild and deploy to prod [${{ github.ref_name }}]
 on:
   workflow_dispatch:
   schedule:
-    - cron: '0 6 * * 1'
+    - cron: '0 6 * * 1-5'
       timezone: Europe/Oslo
 concurrency:
   group: forms-api-deploy-${{ github.ref }}
