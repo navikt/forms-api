@@ -14,12 +14,15 @@ import org.slf4j.LoggerFactory
 import org.slf4j.MDC
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.http.HttpStatus
+import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
 import org.springframework.orm.jpa.JpaSystemException
+import org.springframework.web.HttpMediaTypeNotSupportedException
 import org.springframework.web.bind.MissingRequestHeaderException
 import org.springframework.web.bind.annotation.ControllerAdvice
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.method.annotation.HandlerMethodValidationException
+import org.springframework.web.multipart.MultipartException
 import org.springframework.web.servlet.resource.NoResourceFoundException
 
 @ControllerAdvice
@@ -31,7 +34,7 @@ class RestExceptionHandler {
 	fun handleNoResourceFound(): ResponseEntity<ErrorResponseDto> {
 		val status = HttpStatus.NOT_FOUND
 		logger.debug("Static resource not found")
-		return ResponseEntity.status(status).body(ErrorResponseDto(status.reasonPhrase, getCorrelationId()))
+		return ResponseEntity.status(status).contentType(MediaType.APPLICATION_JSON).body(ErrorResponseDto(status.reasonPhrase, getCorrelationId()))
 	}
 
 	@ExceptionHandler
@@ -109,6 +112,20 @@ class RestExceptionHandler {
 	}
 
 	@ExceptionHandler
+	fun handleHttpMediaTypeNotSupported(exception: HttpMediaTypeNotSupportedException): ResponseEntity<ErrorResponseDto> {
+		val status = HttpStatus.UNSUPPORTED_MEDIA_TYPE
+		logger.info(exception.message ?: status.reasonPhrase, exception)
+		return ResponseEntity.status(status).contentType(MediaType.APPLICATION_JSON).body(ErrorResponseDto(status.reasonPhrase, getCorrelationId()))
+	}
+
+	@ExceptionHandler
+	fun handleMultipartException(exception: MultipartException): ResponseEntity<ErrorResponseDto> {
+		val status = HttpStatus.BAD_REQUEST
+		logger.info(exception.message ?: status.reasonPhrase, exception)
+		return ResponseEntity.status(status).contentType(MediaType.APPLICATION_JSON).body(ErrorResponseDto(status.reasonPhrase, getCorrelationId()))
+	}
+
+	@ExceptionHandler
 	fun handleGenericException(exception: Exception): ResponseEntity<ErrorResponseDto> {
 		val responseErrorMessage = if (exception.hasCause(ClientAbortException::class.java)) {
 			"Request aborted by client".also { logger.info("$it: ${exception.message} (stackTrace ${exception.stackTrace})") }
@@ -118,6 +135,6 @@ class RestExceptionHandler {
 		return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(ErrorResponseDto(responseErrorMessage, getCorrelationId()))
 	}
 
-	private fun getCorrelationId(): String = MDC.get(MdcInterceptor.CORRELATION_ID)
+	private fun getCorrelationId(): String? = MDC.get(MdcInterceptor.CORRELATION_ID)
 
 }

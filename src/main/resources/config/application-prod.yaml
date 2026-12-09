@@ -3,3 +3,9 @@ spring:
     url: ${NAIS_DATABASE_FORMS_API_FORMS_API_DB_JDBC_URL}
     hikari:
       maximum-pool-size: 20
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
